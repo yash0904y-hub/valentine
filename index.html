@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Valentine ❤️</title>
+    <style>
+        /* --- CSS STYLES --- */
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        /* The Main Card Container */
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        /* Different Sections (Screens) */
+        .screen {
+            display: none;
+            /* Hidden by default */
+            animation: fadeIn 0.8s ease;
+        }
+
+        .active {
+            display: block;
+        }
+
+        /* Images */
+        .img-container {
+            width: 100%;
+            height: 250px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Typography */
+        h1 {
+            color: #ff4d4d;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background-color: #e60000;
+        }
+
+        .btn-secondary {
+            background-color: #fff;
+            color: #ff4d4d;
+            border: 2px solid #ff4d4d;
+        }
+
+        /* Runaway Button Special Styling */
+        #noBtn {
+            position: relative;
+            transition: 0.1s;
+            /* Faster transition for the dodge */
+        }
+
+        /* Floating Hearts Background */
+        .bg-heart {
+            position: absolute;
+            color: #ff9999;
+            opacity: 0.3;
+            animation: float 10s infinite linear;
+            z-index: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="background-effects"></div>
+
+    <div class="card">
+
+        <div id="screen-intro" class="screen active">
+            <h1>Hey Beautiful! ❤️</h1>
+            <p>I have a special question for you, but first, I want to show you something...</p>
+            <button class="btn" onclick="nextScreen('screen-gallery')">Start Journey</button>
+        </div>
+
+        <div id="screen-gallery" class="screen">
+            <div class="img-container">
+                <img src="photo1.jpg" alt="Memory 1" id="gallery-img">
+            </div>
+            <h2 id="gallery-title">Reason #1</h2>
+            <p id="gallery-text">You have the cutest smile in the world.</p>
+
+            <button class="btn btn-secondary" onclick="nextSlide()">Next ❤️</button>
+        </div>
+
+        <div id="screen-question" class="screen">
+            <h1>So...</h1>
+            <p>Will you be my Valentine?</p>
+            <div style="display: flex; justify-content: center; gap: 10px; position: relative;">
+                <button class="btn" onclick="finish()">YES! 💖</button>
+                <button class="btn btn-secondary" id="noBtn" onmouseover="moveButton()"
+                    onclick="moveButton()">No</button>
+            </div>
+        </div>
+
+        <div id="screen-success" class="screen">
+            <div class="img-container">
+                <img src="photo3.jpg" alt="Celebration">
+            </div>
+            <h1>YAYYY! 🥰</h1>
+            <p>It's a date! Get ready for chocolates, flowers, and me annoyingly staring at you.</p>
+            <p style="font-size: 0.9rem; color: #888;">(Screenshot this and send it to me!)</p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONFIGURATION: EDIT TEXT HERE ---
+        const slides = [
+            {
+                img: "photo1.jpg",
+                title: "You make me happy",
+                text: "Every moment with you is my favorite memory."
+            },
+            {
+                img: "photo2.jpg",
+                title: "You support me",
+                text: "You are my happy place, you're my peace."
+            },
+            {
+                img: "photo3.jpg",
+                title: "I love us",
+                text: "I can't imagine my life without you."
+            }
+        ];
+        // -------------------------------------
+
+        let currentSlide = 0;
+
+        // Music Starter (Browsers block auto-play, so we play on first click)
+        function playMusic() {
+            const audio = document.getElementById('bgMusic');
+            audio.volume = 0.5;
+            audio.play().catch(e => console.log("Audio not found or blocked"));
+        }
+
+        // Screen Navigation
+        function nextScreen(screenId) {
+            // Play music on first interaction
+            playMusic();
+
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+
+            // Show target screen
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Slideshow Logic
+        function nextSlide() {
+            currentSlide++;
+            if (currentSlide < slides.length) {
+                // Update Image and Text
+                document.getElementById('gallery-img').src = slides[currentSlide].img;
+                document.getElementById('gallery-title').innerText = slides[currentSlide].title;
+                document.getElementById('gallery-text').innerText = slides[currentSlide].text;
+            } else {
+                // If slides are done, go to Question
+                nextScreen('screen-question');
+            }
+        }
+
+        // Runaway Button Logic
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            const card = document.querySelector('.card');
+
+            // Get boundaries of the card so button stays near but hard to click
+            const cardRect = card.getBoundingClientRect();
+
+            const x = Math.random() * (cardRect.width - 100);
+            const y = Math.random() * (cardRect.height - 50);
+
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+
+        function finish() {
+            nextScreen('screen-success');
+            createConfetti();
+        }
+
+        // Background Hearts
+        function createHearts() {
+            const container = document.getElementById('background-effects');
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('bg-heart');
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 5 + 5 + 's';
+                heart.style.fontSize = Math.random() * 30 + 10 + 'px';
+                container.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // Simple Confetti for the end
+        function createConfetti() {
+            // Check if canvas-confetti library is available, if not, fallback to hearts
+            const colors = ['#ff0000', '#ff4d4d', '#ffffff'];
+            for (let i = 0; i < 50; i++) {
+                const conf = document.createElement('div');
+                conf.innerHTML = '🎉';
+                conf.style.position = 'fixed';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = -10 + 'px';
+                conf.style.zIndex = 100;
+                conf.style.animation = `float ${Math.random() * 3 + 2}s linear`;
+                document.body.appendChild(conf);
+            }
+        }
+    </script>
+</body>
+
+</html>
